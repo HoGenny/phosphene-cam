@@ -38,7 +38,7 @@ const DEFAULTS: Settings = {
   n: 378,
   layout: "hex",
   shape: "rect",
-  mode: "intensity",
+  mode: "edges",
   levels: 6,
   invert: false,
   size: 0.9,
@@ -126,6 +126,12 @@ const fmt: Partial<Record<keyof Settings, (v: number) => string>> = {
   displace: (v) => `${Math.round(v * 100)}%`,
 };
 
+function fillTrack(el: HTMLInputElement) {
+  const min = Number(el.min);
+  const max = Number(el.max);
+  el.style.setProperty("--p", `${((Number(el.value) - min) / (max - min)) * 100}%`);
+}
+
 function syncControls() {
   nSlider.value = String(toT(settings.n));
   $("#n-out").textContent = settings.n.toLocaleString("en-US");
@@ -137,6 +143,8 @@ function syncControls() {
     else if (el.type === "checkbox") el.checked = v as boolean;
     else el.value = String(v);
   });
+  // filled part of each slider track
+  document.querySelectorAll<HTMLInputElement>('input[type="range"]').forEach(fillTrack);
   document.querySelectorAll<HTMLOutputElement>("output[data-for]").forEach((el) => {
     const key = el.dataset.for as keyof Settings;
     el.textContent = fmt[key]?.(settings[key] as number) ?? String(settings[key]);
@@ -308,12 +316,28 @@ new ResizeObserver(([entry]) => {
   const { width, height } = entry.contentRect;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   view = { w: width, h: height, dpr };
-  for (const c of [inputCanvas, outputCanvas]) {
-    c.width = Math.max(1, Math.round(width * dpr));
-    c.height = Math.max(1, Math.round(height * dpr));
-  }
+  outputCanvas.width = Math.max(1, Math.round(width * dpr));
+  outputCanvas.height = Math.max(1, Math.round(height * dpr));
   gridDirty = true;
-}).observe($(".view.out"));
+}).observe(outputCanvas);
+
+let inset = { w: 0, h: 0, dpr: 1 };
+new ResizeObserver(([entry]) => {
+  const { width, height } = entry.contentRect;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  inset = { w: width, h: height, dpr };
+  inputCanvas.width = Math.max(1, Math.round(width * dpr));
+  inputCanvas.height = Math.max(1, Math.round(height * dpr));
+}).observe(inputCanvas);
+
+const insetEl = $<HTMLElement>("#inset");
+const toggleInput = $<HTMLButtonElement>("#toggle-input");
+toggleInput.addEventListener("click", () => {
+  const show = insetEl.hidden;
+  insetEl.hidden = !show;
+  toggleInput.setAttribute("aria-pressed", String(show));
+  toggleInput.textContent = show ? "Hide input" : "Show input";
+});
 
 function ensureGrid() {
   if (!gridDirty && grid) return grid;
@@ -415,8 +439,10 @@ function frame(now: number) {
 
   // 3. draw
   render(g);
-  inputCtx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-  drawSource(inputCtx, s, view.w, view.h);
+  if (!insetEl.hidden && inset.w > 1) {
+    inputCtx.setTransform(inset.dpr, 0, 0, inset.dpr, 0, 0);
+    drawSource(inputCtx, s, inset.w, inset.h);
+  }
 
   const dt = now - last;
   last = now;

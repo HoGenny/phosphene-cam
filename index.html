@@ -3,119 +3,137 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09090b" />
     <meta name="description" content="See your webcam the way a retinal prosthesis user might: a real-time simulated prosthetic vision demo that runs entirely in the browser." />
     <title>Phosphene Cam · Simulated Prosthetic Vision</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23000'/><g fill='%23ffce78'><circle cx='4' cy='4' r='1.6'/><circle cx='8' cy='4' r='1'/><circle cx='12' cy='4' r='1.6'/><circle cx='4' cy='8' r='1'/><circle cx='8' cy='8' r='1.8'/><circle cx='12' cy='8' r='1'/><circle cx='4' cy='12' r='1.6'/><circle cx='8' cy='12' r='1'/><circle cx='12' cy='12' r='1.6'/></g></svg>" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%2309090b'/><g fill='%23ffc46b'><circle cx='4' cy='4' r='1.6'/><circle cx='8' cy='4' r='1'/><circle cx='12' cy='4' r='1.6'/><circle cx='4' cy='8' r='1'/><circle cx='8' cy='8' r='1.8'/><circle cx='12' cy='8' r='1'/><circle cx='4' cy='12' r='1.6'/><circle cx='8' cy='12' r='1'/><circle cx='12' cy='12' r='1.6'/></g></svg>" />
   </head>
   <body>
-    <header class="top">
-      <div>
-        <h1>Phosphene Cam</h1>
-        <p class="lede">A retinal implant turns the world into a few hundred dots of light called phosphenes. Point a camera at something and see what survives.</p>
-      </div>
-      <div class="sources" role="group" aria-label="Input source">
-        <button type="button" data-source="demo" aria-pressed="true">Demo scene</button>
-        <button type="button" data-source="camera" aria-pressed="false">Camera</button>
-        <label class="button">Open file<input id="file" type="file" accept="image/*,video/*" hidden /></label>
-      </div>
-    </header>
-
-    <main class="stage">
-      <figure class="pane">
-        <figcaption>Input</figcaption>
-        <div class="view"><canvas id="input" aria-hidden="true"></canvas></div>
-      </figure>
-      <figure class="pane">
-        <figcaption>
-          <span>Simulated vision · <b id="count">0</b> electrodes</span>
-          <span class="meta"><span id="fps">–</span> fps</span>
-        </figcaption>
-        <div class="view out"><canvas id="output" role="img" aria-label="The input rendered as simulated phosphenes"></canvas></div>
-      </figure>
-    </main>
-    <p id="status" class="status" role="status"></p>
-
-    <section class="controls" aria-label="Simulation settings">
-      <fieldset>
-        <legend>Electrodes</legend>
-        <label class="row">
-          <span>Count <output id="n-out"></output></span>
-          <input id="n" type="range" min="0" max="1" step="0.001" aria-label="Electrode count" />
-        </label>
-        <div class="presets" role="group" aria-label="Device presets">
-          <button type="button" data-preset="argus">Argus II-like · 60</button>
-          <button type="button" data-preset="prima">PRIMA-like · 378</button>
-          <button type="button" data-preset="1000">1,000</button>
-          <button type="button" data-preset="4096">4,096</button>
+    <div class="app">
+      <header class="bar">
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="4" cy="4" r="1.6" /><circle cx="8" cy="4" r="1" /><circle cx="12" cy="4" r="1.6" />
+            <circle cx="4" cy="8" r="1" /><circle cx="8" cy="8" r="1.8" /><circle cx="12" cy="8" r="1" />
+            <circle cx="4" cy="12" r="1.6" /><circle cx="8" cy="12" r="1" /><circle cx="12" cy="12" r="1.6" />
+          </svg>
+          <span>Phosphene Cam</span>
         </div>
-        <div class="seg" role="radiogroup" aria-label="Grid layout">
-          <label><input type="radio" name="layout" value="hex" data-key="layout" />Hexagonal</label>
-          <label><input type="radio" name="layout" value="square" data-key="layout" />Square</label>
+        <div class="tabs" role="group" aria-label="Input source">
+          <button type="button" data-source="demo" aria-pressed="true">Demo</button>
+          <button type="button" data-source="camera" aria-pressed="false">Camera</button>
+          <label class="tab-file">Open file<input id="file" type="file" accept="image/*,video/*" hidden /></label>
         </div>
-        <div class="seg" role="radiogroup" aria-label="Field shape">
-          <label><input type="radio" name="shape" value="rect" data-key="shape" />Full frame</label>
-          <label><input type="radio" name="shape" value="circle" data-key="shape" />Circular field</label>
+      </header>
+
+      <main class="stage">
+        <div class="view out">
+          <canvas id="output" role="img" aria-label="The input rendered as simulated phosphenes"></canvas>
+          <div class="hud hud-top">
+            <span class="chip"><b id="count">0</b> electrodes</span>
+            <span class="chip mono"><span id="fps">–</span> fps</span>
+          </div>
+          <figure class="inset" id="inset">
+            <canvas id="input" aria-hidden="true"></canvas>
+            <figcaption>Input</figcaption>
+          </figure>
+          <button type="button" class="chip chip-btn hud-toggle" id="toggle-input" aria-pressed="true">Hide input</button>
         </div>
-      </fieldset>
+        <p id="status" class="status" role="status"></p>
+      </main>
 
-      <fieldset>
-        <legend>What each electrode encodes</legend>
-        <div class="seg" role="radiogroup" aria-label="Encoding">
-          <label><input type="radio" name="mode" value="intensity" data-key="mode" />Brightness</label>
-          <label><input type="radio" name="mode" value="edges" data-key="mode" />Edges</label>
+      <aside class="panel" aria-label="Simulation settings">
+        <div class="panel-scroll">
+          <p class="lede">
+            A retinal implant turns the world into a few hundred dots of light called <em>phosphenes</em>. Point a camera at something and see what survives.
+          </p>
+
+          <section>
+            <h2>Electrodes</h2>
+            <label class="field">
+              <span class="field-head">Count <output id="n-out"></output></span>
+              <input id="n" type="range" min="0" max="1" step="0.001" aria-label="Electrode count" />
+            </label>
+            <div class="presets" role="group" aria-label="Device presets">
+              <button type="button" data-preset="argus"><b>60</b><small>Argus II-like</small></button>
+              <button type="button" data-preset="prima"><b>378</b><small>PRIMA-like</small></button>
+              <button type="button" data-preset="1000"><b>1,000</b><small>Future</small></button>
+              <button type="button" data-preset="4096"><b>4,096</b><small>Future</small></button>
+            </div>
+            <div class="seg" role="radiogroup" aria-label="Grid layout">
+              <label><input type="radio" name="layout" value="hex" data-key="layout" /><span>Hexagonal</span></label>
+              <label><input type="radio" name="layout" value="square" data-key="layout" /><span>Square</span></label>
+            </div>
+            <div class="seg" role="radiogroup" aria-label="Field shape">
+              <label><input type="radio" name="shape" value="rect" data-key="shape" /><span>Full frame</span></label>
+              <label><input type="radio" name="shape" value="circle" data-key="shape" /><span>Circular</span></label>
+            </div>
+          </section>
+
+          <section>
+            <h2>Encoding</h2>
+            <div class="seg" role="radiogroup" aria-label="Encoding">
+              <label><input type="radio" name="mode" value="intensity" data-key="mode" /><span>Brightness</span></label>
+              <label><input type="radio" name="mode" value="edges" data-key="mode" /><span>Edges</span></label>
+            </div>
+            <label class="field">
+              <span class="field-head">Brightness levels <output data-for="levels"></output></span>
+              <input type="range" min="2" max="10" step="1" data-key="levels" />
+            </label>
+            <label class="switch">
+              <span>Invert <small>light where the scene is dark</small></span>
+              <input type="checkbox" role="switch" data-key="invert" />
+            </label>
+          </section>
+
+          <section>
+            <h2>Appearance</h2>
+            <label class="field">
+              <span class="field-head">Size <output data-for="size"></output></span>
+              <input type="range" min="0.3" max="1.6" step="0.01" data-key="size" />
+            </label>
+            <label class="field">
+              <span class="field-head">Blur <output data-for="blur"></output></span>
+              <input type="range" min="0" max="1" step="0.01" data-key="blur" />
+            </label>
+            <label class="field">
+              <span class="field-head">Persistence <output data-for="persistence"></output></span>
+              <input type="range" min="0" max="0.95" step="0.01" data-key="persistence" />
+            </label>
+            <div class="seg" role="radiogroup" aria-label="Color">
+              <label><input type="radio" name="tint" value="amber" data-key="tint" /><span><i class="swatch amber"></i>Warm</span></label>
+              <label><input type="radio" name="tint" value="white" data-key="tint" /><span><i class="swatch white"></i>White</span></label>
+            </div>
+          </section>
+
+          <section>
+            <h2>Implant imperfections</h2>
+            <label class="field">
+              <span class="field-head">Dead electrodes <output data-for="dropout"></output></span>
+              <input type="range" min="0" max="0.6" step="0.01" data-key="dropout" />
+            </label>
+            <label class="field">
+              <span class="field-head">Size variation <output data-for="sizeVar"></output></span>
+              <input type="range" min="0" max="1" step="0.01" data-key="sizeVar" />
+            </label>
+            <label class="field">
+              <span class="field-head">Position error <output data-for="displace"></output></span>
+              <input type="range" min="0" max="1" step="0.01" data-key="displace" />
+            </label>
+          </section>
+
+          <p class="note">
+            Runs entirely in your browser; no video leaves your device. A simplified scoreboard model for illustration, not a clinical simulation.
+          </p>
         </div>
-        <label class="row">
-          <span>Brightness levels <output data-for="levels"></output></span>
-          <input type="range" min="2" max="10" step="1" data-key="levels" />
-        </label>
-        <label class="check"><input type="checkbox" data-key="invert" />Invert (light where the scene is dark)</label>
-      </fieldset>
 
-      <fieldset>
-        <legend>Phosphene appearance</legend>
-        <label class="row">
-          <span>Size <output data-for="size"></output></span>
-          <input type="range" min="0.3" max="1.6" step="0.01" data-key="size" />
-        </label>
-        <label class="row">
-          <span>Blur <output data-for="blur"></output></span>
-          <input type="range" min="0" max="1" step="0.01" data-key="blur" />
-        </label>
-        <label class="row">
-          <span>Persistence <output data-for="persistence"></output></span>
-          <input type="range" min="0" max="0.95" step="0.01" data-key="persistence" />
-        </label>
-        <div class="seg" role="radiogroup" aria-label="Color">
-          <label><input type="radio" name="tint" value="amber" data-key="tint" />Warm</label>
-          <label><input type="radio" name="tint" value="white" data-key="tint" />White</label>
+        <div class="panel-foot">
+          <button type="button" class="primary" id="snapshot">Save snapshot</button>
+          <button type="button" id="copy-link">Copy link</button>
+          <button type="button" id="reset">Reset</button>
         </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Real-implant imperfections</legend>
-        <label class="row">
-          <span>Dead electrodes <output data-for="dropout"></output></span>
-          <input type="range" min="0" max="0.6" step="0.01" data-key="dropout" />
-        </label>
-        <label class="row">
-          <span>Size variation <output data-for="sizeVar"></output></span>
-          <input type="range" min="0" max="1" step="0.01" data-key="sizeVar" />
-        </label>
-        <label class="row">
-          <span>Position error <output data-for="displace"></output></span>
-          <input type="range" min="0" max="1" step="0.01" data-key="displace" />
-        </label>
-      </fieldset>
-    </section>
-
-    <footer class="bottom">
-      <div class="actions">
-        <button type="button" id="snapshot">Save snapshot</button>
-        <button type="button" id="copy-link">Copy link to these settings</button>
-        <button type="button" id="reset">Reset</button>
-      </div>
-      <p>Everything runs in your browser; no video leaves your device. This is a simplified scoreboard model of prosthetic vision for illustration, not a clinical simulation.</p>
-    </footer>
+      </aside>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
