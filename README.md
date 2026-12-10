@@ -4,7 +4,7 @@
 
 A retinal implant stimulates the retina with a small grid of electrodes, and each electrode is perceived as a spot of light called a *phosphene*. Current devices have tens to a few hundred electrodes, so the whole visual world has to fit into a few hundred dots. Phosphene Cam renders your camera, an image or a video that way in real time, so you can feel how much information is lost and what is worth keeping.
 
-**Live demo:** https://YOUR_GITHUB_ID.github.io/phosphene-cam/ (update after the first deploy)
+**Live demo:** https://hogenny.github.io/phosphene-cam/
 
 ## What you can change
 
