@@ -1,6 +1,8 @@
-# Phosphene Cam
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.webp" /><img src="docs/cover-light.webp" width="100%" alt="Phosphene Cam: see the world the way a retinal implant user might. Original scene → 1,000 electrodes → 60 electrodes (Argus II)" /></picture>
 
 **See your webcam the way a retinal prosthesis user might.**
+
+> 2026.12 · Personal project
 
 A retinal implant stimulates the retina with a small grid of electrodes, and each electrode is perceived as a spot of light called a *phosphene*. Current devices have tens to a few hundred electrodes, so the whole visual world has to fit into a few hundred dots. Phosphene Cam renders your camera, an image or a video that way in real time, so you can feel how much information is lost and what is worth keeping.
 
