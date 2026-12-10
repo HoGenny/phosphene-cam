@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.webp" /><img src="docs/cover-light.webp" width="100%" alt="Phosphene Cam: see the world the way a retinal implant user might. Original scene → 1,000 electrodes → 60 electrodes (Argus II)" /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.webp" /><img src="docs/cover-light.webp" width="100%" alt="Phosphene Cam: retinal implant vision, simulated in your browser. The simulator, and a street scene shown as 1,000, 378 (PRIMA-like) and 60 (Argus II-like) electrodes" /></picture>
 
 **See your webcam the way a retinal prosthesis user might.**
 
